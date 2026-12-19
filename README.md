@@ -682,6 +682,10 @@ If you find Memento-Skills useful in your research, please cite:
 }
 ```
 
+## Acknowledgment
+
+Siyuan Guo was supported by the National Natural Science Foundation of China under Grant No. 624B2059.
+
 ## Chinese Summary
 
 <details>
