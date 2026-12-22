@@ -84,6 +84,37 @@ async def fetch_webpage(url: str) -> str:
     return await asyncio.to_thread(_run)
 
 
+def _load_skill_search():
+    """Load the built-in web-search skill script for optional provider selection.
+
+    Returns None if the script cannot be loaded, in which case the caller
+    keeps the default Tavily behavior.
+    """
+    try:
+        import importlib.util
+        from pathlib import Path
+
+        import builtin
+
+        path = (
+            Path(builtin.__file__).resolve().parent
+            / "skills"
+            / "web-search"
+            / "scripts"
+            / "search.py"
+        )
+        if not path.is_file():
+            return None
+        spec = importlib.util.spec_from_file_location("_memento_web_search_skill", path)
+        if spec is None or spec.loader is None:
+            return None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+    except Exception:
+        return None
+
+
 async def search_web(
     query: str,
     search_depth: str = "basic",
@@ -104,6 +135,17 @@ async def search_web(
             import httpx
 
             from middleware.config import g_config
+
+            skill_search = _load_skill_search()
+            if skill_search is not None:
+                provider = skill_search.resolve_provider()
+                if provider == "youcom":
+                    return skill_search.youcom_search(query, max_results=max_results)
+                if provider != "tavily":
+                    return (
+                        f"ERR: Unknown WEB_SEARCH_PROVIDER '{provider}'. "
+                        "Supported values: tavily, youcom."
+                    )
 
             env = g_config.get_env()
             api_key = env.get("TAVILY_API_KEY")
