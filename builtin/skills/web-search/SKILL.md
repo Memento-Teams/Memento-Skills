@@ -17,11 +17,13 @@ Search the web and fetch content from URLs.
 
 Set `TAVILY_API_KEY` in config env to enable web search. Get your API key at https://tavily.com.
 
+Optional: set `WEB_SEARCH_PROVIDER` to `youcom` in config env (or the process environment) to use You.com instead of Tavily. With `YDC_API_KEY` set, search goes through the You.com Search API. Without it, search uses the keyless You.com MCP endpoint. When `WEB_SEARCH_PROVIDER` is unset, search keeps using Tavily.
+
 ## Available Scripts
 
 ### `scripts/search.py` - Web Search
 
-Search the web via Tavily API and return LLM-friendly markdown.
+Search the web via Tavily (default) or You.com (opt-in) and return LLM-friendly markdown.
 
 ```bash
 # Search from command line
@@ -69,5 +71,6 @@ print(content)
 ## Requirements
 
 - `TAVILY_API_KEY` must be set in config env for search functionality
+- For You.com search, set `WEB_SEARCH_PROVIDER=youcom`. `YDC_API_KEY` is optional and selects the keyed Search API
 - `fetch` works without any API key
 - Dependencies: `httpx`, `beautifulsoup4`, `markdownify` (auto-installed)
